@@ -31,28 +31,28 @@ CLASS_NAMES = [
 
 # Download and load model
 @st.cache_resource
-
-@st.cache_resource
 def load_model():
     model_path = hf_hub_download(
         repo_id=MODEL_REPO,
         filename="agrisense_model.keras"
     )
 
+    # Streamlit Cloud runs Linux; load the full archive there.
+    if os.name != "nt":
+        return tf.keras.models.load_model(model_path)
+
+    # Windows workaround for local testing.
     with zipfile.ZipFile(model_path, "r") as archive:
         config = json.loads(archive.read("config.json"))
-
         weights_path = archive.extract(
-           "model.weights.h5",
+            "model.weights.h5",
             tempfile.gettempdir()
-)
-    model = tf.keras.models.model_from_json(
-        json.dumps(config)
-    )
+        )
 
+    model = tf.keras.models.model_from_json(json.dumps(config))
     model.load_weights(weights_path)
-
     return model
+
 # Website interface
 st.title("🌱 AgriSense AI")
 st.subheader("Smart Plant Disease Detection")

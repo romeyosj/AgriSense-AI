@@ -34,8 +34,9 @@ CLASS_NAMES = [
 def load_model():
     model_path = hf_hub_download(
         repo_id=MODEL_REPO,
-        filename="agrisense_model.keras"
+        filename="agrisense_model.h5"
     )
+    return tf.keras.models.load_model(model_path)
 
     # Streamlit Cloud runs Linux; load the full archive there.
     if os.name != "nt":
